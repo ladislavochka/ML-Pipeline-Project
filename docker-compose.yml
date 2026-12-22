@@ -1,0 +1,24 @@
+services:
+  api:
+    build: .
+    container_name: revenue-anomaly-api
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./data:/app/data
+      - ./models:/app/models
+    environment:
+      - ANOMALY_CONTAMINATION=0.03
+      - FORECAST_DAYS=7
+
+  dashboard:
+    build: .
+    container_name: revenue-anomaly-dashboard
+    command: streamlit run dashboard/app.py --server.port=8501 --server.address=0.0.0.0
+    ports:
+      - "8501:8501"
+    volumes:
+      - ./data:/app/data
+      - ./models:/app/models
+    depends_on:
+      - api
